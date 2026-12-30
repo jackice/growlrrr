@@ -5,7 +5,7 @@ displaying custom app icons. The name is a nod to [Growl](https://growl.github.i
 
 ## Installation
 
-Fork builds are published to [jackice/growlrrr Releases](https://github.com/jackice/growlrrr/releases). They include Ghostty + tmux reactivation support and are ad-hoc signed (not notarized), so macOS may ask you to confirm when opening an archive downloaded through a browser.
+Fork builds are published to [jackice/growlrrr Releases](https://github.com/jackice/growlrrr/releases). They are built natively for Apple Silicon (arm64), include Ghostty + tmux reactivation support, and are ad-hoc signed (not notarized), so macOS may ask you to confirm when opening an archive downloaded through a browser. Intel Macs can build from source with `make install`.
 
 ### Quick Install
 
@@ -18,7 +18,7 @@ curl -fsSL https://raw.githubusercontent.com/jackice/growlrrr/main/install.sh | 
 Download the latest release and install manually:
 
 ```bash
-# Replace VERSION with the release version, e.g. 1.5.4-fork.1
+# Replace VERSION with the release version, e.g. 1.5.4-fork.2
 curl -L https://github.com/jackice/growlrrr/releases/latest/download/growlrrr-VERSION-macos.tar.gz | tar xz
 
 # Install (requires admin privileges)

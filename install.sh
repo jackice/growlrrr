@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # growlrrr installer
-# Usage: curl -fsSL https://raw.githubusercontent.com/moltenbits/growlrrr/main/install.sh | bash
+# Usage: curl -fsSL https://raw.githubusercontent.com/jackice/growlrrr/main/install.sh | bash
 #
 # Options (via environment variables):
 #   GROWLRRR_VERSION  - Install specific version (default: latest)
@@ -10,7 +10,7 @@ set -euo pipefail
 #   GROWLRRR_BIN_DIR  - Binary symlink directory (default: /usr/local/bin or ~/bin)
 #   GROWLRRR_NO_MODIFY_PATH - Set to 1 to skip PATH modification
 
-REPO="moltenbits/growlrrr"
+REPO="jackice/growlrrr"
 APP_NAME="growlrrr"
 
 # Colors (disabled if not a terminal)

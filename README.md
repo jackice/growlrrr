@@ -5,17 +5,12 @@ displaying custom app icons. The name is a nod to [Growl](https://growl.github.i
 
 ## Installation
 
+Fork builds are published to [jackice/growlrrr Releases](https://github.com/jackice/growlrrr/releases). They include Ghostty + tmux reactivation support and are ad-hoc signed (not notarized), so macOS may ask you to confirm when opening an archive downloaded through a browser.
+
 ### Quick Install
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/moltenbits/growlrrr/main/install.sh | bash
-```
-
-### Homebrew
-
-```bash
-brew tap moltenbits/tap
-brew install growlrrr
+curl -fsSL https://raw.githubusercontent.com/jackice/growlrrr/main/install.sh | bash
 ```
 
 ### Manual Install
@@ -23,8 +18,8 @@ brew install growlrrr
 Download the latest release and install manually:
 
 ```bash
-# Download and extract
-curl -L https://github.com/moltenbits/growlrrr/releases/latest/download/growlrrr-VERSION-macos.tar.gz | tar xz
+# Replace VERSION with the release version, e.g. 1.5.4-fork.1
+curl -L https://github.com/jackice/growlrrr/releases/latest/download/growlrrr-VERSION-macos.tar.gz | tar xz
 
 # Install (requires admin privileges)
 sudo mv growlrrr.app /Applications/
@@ -35,7 +30,7 @@ sudo ln -sf /Applications/growlrrr.app/Contents/MacOS/growlrrr /usr/local/bin/gr
 ### From Source
 
 ```bash
-git clone https://github.com/moltenbits/growlrrr.git
+git clone https://github.com/jackice/growlrrr.git
 cd growlrrr
 make install
 ```
@@ -45,10 +40,8 @@ make install
 ### Uninstall
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/moltenbits/growlrrr/main/uninstall.sh | bash
+curl -fsSL https://raw.githubusercontent.com/jackice/growlrrr/main/uninstall.sh | bash
 ```
-
-Or with Homebrew: `brew uninstall growlrrr`
 
 ## Usage
 

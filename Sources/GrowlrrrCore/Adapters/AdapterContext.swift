@@ -25,6 +25,10 @@ public struct AdapterContext {
     /// The terminal device growlrrr's input is attached to, if any.
     public let tty: String?
 
+    /// The growlrrr executable that will run a reactivation helper command.
+    /// Nil in tests unless injected.
+    public let growlrrrExecutable: URL?
+
     private let stateDirectory: URL
     private let parentAppLookup: () -> URL?
     private let urlHandlerLookup: (URL) -> URL?
@@ -38,11 +42,13 @@ public struct AdapterContext {
         stateDirectory: URL,
         parentApp: @escaping () -> URL? = { nil },
         applicationHandling: @escaping (URL) -> URL? = { _ in nil },
+        growlrrrExecutable: URL? = nil,
         run: @escaping CommandRunner = { _, _, _ in nil }
     ) {
         self.environment = environment
         self.frontmostApp = frontmostApp
         self.tty = tty
+        self.growlrrrExecutable = growlrrrExecutable
         self.stateDirectory = stateDirectory
         self.parentAppLookup = parentApp
         self.urlHandlerLookup = applicationHandling
@@ -61,6 +67,7 @@ public struct AdapterContext {
                 .appendingPathComponent("adapters"),
             parentApp: findParentApp,
             applicationHandling: { NSWorkspace.shared.urlForApplication(toOpen: $0) },
+            growlrrrExecutable: currentExecutableURL(),
             run: runCommand)
     }
 
@@ -108,39 +115,20 @@ public struct AdapterContext {
     // MARK: - This process
 
     private static func runCommand(executable: String, arguments: [String], timeout: TimeInterval?) -> Data? {
-        let process = Process()
-        process.executableURL = URL(fileURLWithPath: executable)
-        process.arguments = arguments
+        let result = BoundedCommand.run(
+            executable: executable, arguments: arguments, timeout: timeout)
+        return result.succeeded ? result.stdout : nil
+    }
 
-        let pipe = Pipe()
-        process.standardOutput = pipe
-        process.standardError = FileHandle.nullDevice
-
-        do {
-            try process.run()
-        } catch {
-            return nil
+    private static func currentExecutableURL() -> URL? {
+        if let url = Bundle.main.executableURL,
+            FileManager.default.isExecutableFile(atPath: url.path)
+        {
+            return url
         }
-
-        // Read while the command runs: one that prints more than a pipe
-        // holds would otherwise never exit.
-        var output = Data()
-        let reading = DispatchGroup()
-        DispatchQueue.global().async(group: reading) {
-            output = pipe.fileHandleForReading.readDataToEndOfFile()
-        }
-
-        if let timeout {
-            guard reading.wait(timeout: .now() + timeout) == .success else {
-                process.terminate()
-                return nil
-            }
-        } else {
-            reading.wait()
-        }
-
-        process.waitUntilExit()
-        return process.terminationStatus == 0 ? output : nil
+        guard let raw = CommandLine.arguments.first, !raw.isEmpty else { return nil }
+        let url = URL(fileURLWithPath: raw).resolvingSymlinksInPath().standardizedFileURL
+        return FileManager.default.isExecutableFile(atPath: url.path) ? url : nil
     }
 
     private static func findParentApp() -> URL? {

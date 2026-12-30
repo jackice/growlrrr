@@ -18,7 +18,7 @@ curl -fsSL https://raw.githubusercontent.com/jackice/growlrrr/main/install.sh | 
 Download the latest release and install manually:
 
 ```bash
-# Replace VERSION with the release version, e.g. 1.5.4-fork.2
+# Replace VERSION with the release version, e.g. 1.5.4-fork.3
 curl -L https://github.com/jackice/growlrrr/releases/latest/download/growlrrr-VERSION-macos.tar.gz | tar xz
 
 # Install (requires admin privileges)

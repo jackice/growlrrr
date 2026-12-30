@@ -7,6 +7,7 @@ public final class GhosttyAdapter: ApplicationAdapter {
 
     public func applies(in context: AdapterContext) -> Bool {
         context.environment["TERM_PROGRAM"] == "ghostty"
+            && !TmuxOrigin.isCandidate(environment: context.environment)
     }
 
     public func clickCommand(in context: AdapterContext) -> String? {

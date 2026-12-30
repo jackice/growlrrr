@@ -7,6 +7,16 @@ import UserNotifications
 @main
 struct GrowlrrrMain {
     static func main() {
+        // Hidden click-time helper: dispatch before NSApplication starts so a
+        // notification click never opens a window or notification center.
+        if CommandLine.arguments.count > 1,
+            CommandLine.arguments[1] == TmuxReactivateCommand.commandName
+        {
+            let status = TmuxReactivateCommand.run(
+                arguments: Array(CommandLine.arguments.dropFirst(2)))
+            exit(status)
+        }
+
         // Subcommands that only print text don't need the notification center or
         // NSApplication event loop and must work outside an app bundle (e.g. from
         // a bare `swift build` debug binary).

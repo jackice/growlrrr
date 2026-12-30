@@ -38,7 +38,7 @@ final class TerminalAdapterTests: XCTestCase {
         XCTAssertTrue(
             discovered.isSuperset(of: [
                 "ITermAdapter", "TerminalAppAdapter", "GhosttyAdapter",
-                "NamedTerminalAdapter",
+                "NamedTerminalAdapter", "TmuxAdapter",
             ]),
             "discovered: \(discovered.sorted())")
     }
@@ -48,12 +48,13 @@ final class TerminalAdapterTests: XCTestCase {
         XCTAssertEqual(TerminalAppAdapter.layer, .terminal)
         XCTAssertEqual(GhosttyAdapter.layer, .terminal)
         XCTAssertEqual(NamedTerminalAdapter.layer, .terminal)
+        XCTAssertEqual(TmuxAdapter.layer, .terminal)
     }
 
     func testAtMostOneTerminalAdapterAppliesToATerminal() {
         let adapters: [ApplicationAdapter] = [
             ITermAdapter(), TerminalAppAdapter(), GhosttyAdapter(),
-            NamedTerminalAdapter(),
+            NamedTerminalAdapter(), TmuxAdapter(),
         ]
         let expected = [
             "iTerm.app": "ITermAdapter",
@@ -69,8 +70,32 @@ final class TerminalAdapterTests: XCTestCase {
                 .map { String(describing: type(of: $0)) }
             XCTAssertEqual(applicable, [adapterName], termProgram)
         }
-        for unknown in [[:], ["TERM_PROGRAM": "vscode"], ["TERM_PROGRAM": ""]] {
-            XCTAssertTrue(adapters.allSatisfy { !$0.applies(in: context(environment: unknown)) })
+        let markerEnvironment: [String: String] = ["TMUX": "/tmp/x,1,0", "TMUX_PANE": "%1"]
+        for (termProgram, adapterName) in [
+            ("ghostty", "TmuxAdapter"),
+            ("tmux", "TmuxAdapter"),
+            ("", "TmuxAdapter"),
+        ] {
+            var environment = markerEnvironment
+            if !termProgram.isEmpty { environment["TERM_PROGRAM"] = termProgram }
+            let applicable = adapters
+                .filter { $0.applies(in: context(environment: environment)) }
+                .map { String(describing: type(of: $0)) }
+            XCTAssertEqual(applicable, [adapterName], termProgram.isEmpty ? "no TERM_PROGRAM" : termProgram)
+        }
+        var noTermProgram = markerEnvironment
+        noTermProgram["TERM_PROGRAM"] = nil
+        XCTAssertEqual(
+            adapters.filter { $0.applies(in: context(environment: noTermProgram)) }
+                .map { String(describing: type(of: $0)) },
+            ["TmuxAdapter"])
+        for unknown in [
+            [:], ["TERM_PROGRAM": "vscode"], ["TERM_PROGRAM": ""],
+            ["TERM_PROGRAM": "tmux"],
+            ["TERM_PROGRAM": "tmux", "TMUX": "", "TMUX_PANE": ""],
+            ["TERM_PROGRAM": "vscode", "TMUX": "/tmp/x,1,0", "TMUX_PANE": "%1"],
+        ] {
+            XCTAssertTrue(adapters.allSatisfy { !$0.applies(in: context(environment: unknown)) }, "\(unknown)")
         }
     }
 

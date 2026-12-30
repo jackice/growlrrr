@@ -356,6 +356,7 @@ How precisely growlrrr can return depends on the application the notification wa
 - [iTerm2](docs/applications/iterm2.md)
 - [Terminal.app](docs/applications/terminal-app.md)
 - [Ghostty](docs/applications/ghostty.md)
+- [tmux inside Ghostty](docs/applications/tmux.md)
 - [Warp, Alacritty, and kitty](docs/applications/named-terminals.md)
 - [T3 Code](docs/applications/t3-code.md)
 

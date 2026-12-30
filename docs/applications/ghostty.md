@@ -2,9 +2,11 @@
 
 Clicking a notification sent from Ghostty returns to the terminal it was sent from.
 
+If the notification comes from inside tmux, `TmuxAdapter` handles it instead and returns to the exact tmux pane; see [tmux inside Ghostty](tmux.md).
+
 ## How it works
 
-growlrrr recognises Ghostty by `TERM_PROGRAM=ghostty`. While the notification is being sent, it asks Ghostty for the id of the focused terminal in the selected tab of the front window. The click runs an AppleScript that activates Ghostty and focuses the terminal with that id.
+For non-tmux sessions growlrrr recognises Ghostty by `TERM_PROGRAM=ghostty`. While the notification is being sent, it asks Ghostty for the id of the focused terminal in the selected tab of the front window. The click runs an AppleScript that activates Ghostty and focuses the terminal with that id.
 
 If the terminal's id cannot be read, the click brings Ghostty forward.
 
@@ -18,4 +20,4 @@ macOS asks once for permission for growlrrr to control Ghostty (System Settings 
 
 ## Implementation
 
-`GhosttyAdapter` in `Sources/GrowlrrrCore/Adapters/`.
+`GhosttyAdapter` in `Sources/GrowlrrrCore/Adapters/` (mutually exclusive with `TmuxAdapter` when tmux markers are present).

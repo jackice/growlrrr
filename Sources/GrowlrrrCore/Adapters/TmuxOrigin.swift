@@ -276,7 +276,8 @@ public struct TmuxOrigin: Codable, Equatable {
             let candidate = (dir == "/" ? "" : dir) + "/tmux"
             var info = stat()
             guard lstat(candidate, &info) == 0 else { continue }
-            return validateTmuxExecutable(candidate) ? candidate : nil
+            guard validateTmuxExecutable(candidate) else { continue }
+            return candidate
         }
         return nil
     }

@@ -16,7 +16,7 @@ Clicking a notification sent from a tmux pane inside Ghostty switches the right 
 ## Requirements
 
 - **Ghostty 1.4.0+** (the AppleScript `terminal.tty` and `terminal.id` properties are required). Older versions fall back to plain app activation; no UI scripting or window-title guessing is used.
-- **tmux** with `-N`, `-S`, `list-panes -a -F`, `list-clients -F`, and fully qualified `switch-client -E -c ... -t session:window.pane`. Tested with Ghostty 1.4.0 and tmux 3.8a on macOS 26.7.3.
+- **tmux 3.8+** with `-N`, `-S`, `list-panes -a -F`, `list-clients -F`, and fully qualified `switch-client -E -c ... -t session:window.pane`. Tested with Ghostty 1.4.0 and tmux 3.8a on macOS 26.7.3. tmux 3.8 removed the legacy per-client `active-pane` flag; releases that still use that flag are not validated for exact reactivation.
 - The notification must be sent with `--reactivate` (or `grrr hook notify`, which enables it by default). `grrr activate` replays the same stored command.
 - Custom notification apps (for example a `Pi` app made with `grrr apps add`) need their own permission in System Settings > Privacy & Security > Automation to control Ghostty; the first click may prompt for it. Without permission, only the app-level Ghostty fallback can run. A direct `--appId Pi --reactivate` send embeds the `Pi.app` executable as the helper, while `grrr hook notify --appId Pi` prepares the command in the main app and embeds the main growlrrr executable; macOS attributes Automation permission to the responsible app, so check the entry you use.
 

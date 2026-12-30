@@ -314,13 +314,14 @@ final class TmuxOriginTests: XCTestCase {
         XCTAssertEqual(TmuxOrigin.findTmuxExecutable(environment: env), tmuxPath)
     }
 
-    func testFirstExistingTmuxOnPathMustBeSafeAndExecutable() throws {
+    func testSkipsInvalidTmuxOnPathAndUsesNextSafeCandidate() throws {
         let firstDir = tempDir.appendingPathComponent("first")
         try FileManager.default.createDirectory(at: firstDir, withIntermediateDirectories: true)
         let bad = try makeExecutable(named: "tmux", in: firstDir, mode: 0o644)
         let env = ["PATH": "\(firstDir.path):\(binDir.path)"]
-        XCTAssertNil(TmuxOrigin.findTmuxExecutable(environment: env))
+        XCTAssertEqual(TmuxOrigin.findTmuxExecutable(environment: env), tmuxPath)
         XCTAssertFalse(TmuxOrigin.validateTmuxExecutable(bad.path))
+        XCTAssertNil(TmuxOrigin.findTmuxExecutable(environment: ["PATH": firstDir.path]))
     }
 
     func testRejectsUnsafeTmuxFiles() throws {
